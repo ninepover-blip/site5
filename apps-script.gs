@@ -10,6 +10,7 @@ var COLUMNS = [
   'name',
   'phone',
   'email',
+  'lossAmount',
   'message',
   'Google Click ID',
   'Conversion Name',

@@ -6,11 +6,53 @@ function formatConversionTimeGmt2(date = new Date()) {
   return `${shifted.getUTCFullYear()}-${pad(shifted.getUTCMonth() + 1)}-${pad(shifted.getUTCDate())} ${pad(shifted.getUTCHours())}:${pad(shifted.getUTCMinutes())}:${pad(shifted.getUTCSeconds())}`;
 }
 
+function detectCountryByIp(success, failure) {
+  let cached = '';
+  try { cached = sessionStorage.getItem('atelier_geo_country') || ''; } catch (_) {}
+  if (cached) {
+    success(cached);
+    return;
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3500);
+  fetch('https://ipapi.co/json/', { signal: controller.signal })
+    .then((response) => {
+      if (!response.ok) throw new Error('Geo lookup failed');
+      return response.json();
+    })
+    .then((geo) => {
+      const country = String(geo.country_code || '').toLowerCase();
+      if (!country) throw new Error('Country is missing');
+      try { sessionStorage.setItem('atelier_geo_country', country); } catch (_) {}
+      success(country);
+    })
+    .catch(() => {
+      const localeCountry = (navigator.language.split('-')[1] || '').toLowerCase();
+      success(localeCountry || 'be');
+    })
+    .finally(() => clearTimeout(timeout));
+}
+
+function getCompletePhoneNumber(input, phoneApi) {
+  const formatted = phoneApi?.getNumber();
+  if (formatted) return formatted;
+
+  const entered = String(input?.value || '').trim();
+  if (!entered) return '';
+  if (entered.startsWith('+')) return `+${entered.slice(1).replace(/\D/g, '')}`;
+
+  const dialCode = phoneApi?.getSelectedCountryData()?.dialCode;
+  const nationalNumber = entered.replace(/\D/g, '');
+  return dialCode ? `+${dialCode}${nationalNumber}` : nationalNumber;
+}
+
 const phoneInstances = new Map();
 document.querySelectorAll('.phone-input').forEach((input) => {
   if (!window.intlTelInput) return;
   phoneInstances.set(input, window.intlTelInput(input, {
-    initialCountry: 'be',
+    initialCountry: 'auto',
+    geoIpLookup: detectCountryByIp,
     preferredCountries: ['be', 'fr', 'nl', 'de', 'ua', 'ru'],
     separateDialCode: true,
     nationalMode: false,
@@ -39,8 +81,9 @@ document.querySelectorAll('.lead-form').forEach((form) => {
     const query = new URLSearchParams(location.search);
     const data = {
       name: formData.name || '',
-      phone: phoneApi ? phoneApi.getNumber() : (formData.phone || ''),
+      phone: getCompletePhoneNumber(phoneInput, phoneApi),
       email: formData.email || '',
+      lossAmount: formData.lossAmount || '',
       message: formData.message || '',
       'Google Click ID': query.get('gclid') || '',
       'Conversion Name': 'sale',

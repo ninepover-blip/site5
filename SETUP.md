@@ -9,14 +9,15 @@
 1. name
 2. phone
 3. email
-4. message
-5. Google Click ID
-6. Conversion Name
-7. Conversion Time
-8. gbraid
-9. gad_campaignid
-10. review
-11. Website Domain
+4. lossAmount
+5. message
+6. Google Click ID
+7. Conversion Name
+8. Conversion Time
+9. gbraid
+10. gad_campaignid
+11. review
+12. Website Domain
 
 `Website Domain` заполняется автоматически. В нём будет указан домен, с которого отправлена заявка, например `site4-sandy.vercel.app`.
 
