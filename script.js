@@ -77,12 +77,34 @@ document.querySelectorAll('.lead-form').forEach((form) => {
     }
     const phoneInput = form.querySelector('.phone-input');
     const phoneApi = phoneInstances.get(phoneInput);
+
+    const emailInput = form.querySelector('input[name="email"]');
+    const email = emailInput.value.trim();
+
+    if (phoneApi && !phoneApi.isValidNumber()) {
+      phoneInput.setAttribute('aria-invalid', 'true');
+      status.classList.add('error');
+      status.textContent = 'Введите корректный номер телефона.';
+      phoneInput.focus();
+      return;
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    if (!emailPattern.test(email)) {
+      emailInput.setAttribute('aria-invalid', 'true');
+      status.classList.add('error');
+      status.textContent = 'Введите корректный email.';
+      emailInput.focus();
+      return;
+    }
+
     const formData = Object.fromEntries(new FormData(form).entries());
     const query = new URLSearchParams(location.search);
     const data = {
       name: formData.name || '',
       phone: getCompletePhoneNumber(phoneInput, phoneApi),
-      email: formData.email || '',
+      email: email,
       lossAmount: formData.lossAmount || '',
       message: formData.message || '',
       'Google Click ID': query.get('gclid') || '',
