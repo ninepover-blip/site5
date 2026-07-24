@@ -78,6 +78,12 @@ document.querySelectorAll('.lead-form').forEach((form) => {
     const phoneInput = form.querySelector('.phone-input');
     const phoneApi = phoneInstances.get(phoneInput);
 
+    // Дожидаемся загрузки utils.js (валидатора), иначе isValidNumber()
+    // всегда вернёт false, даже для правильного номера.
+    if (phoneApi?.promise) {
+      try { await phoneApi.promise; } catch (_) {}
+    }
+
     const emailInput = form.querySelector('input[name="email"]');
     const email = emailInput.value.trim();
 
